@@ -1,6 +1,12 @@
 ---
 name: Granada
 country: spain
-years: [2025, 2026]
+years:
+  - 2025
+  - 2026
 show: true
+cover: /photos/Granada-ezgif.com-apng-to-webp-converter.webp
+shade: ''
+intro: ''
+photos: []
 ---
