@@ -1,0 +1,40 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Stamp from '../../components/Stamp.astro';
+import Photos from '../../components/Photos.astro';
+import StoryCards from '../../components/StoryCards.astro';
+import { citiesOf, countries, stories, yearText } from '../../lib/data';
+export const getStaticPaths = () => countries.map((country) => ({ params: { country: country.id }, props: { country } }));
+const { country } = Astro.props;
+const { name, icon, intro, photos } = country.data;
+const cities = citiesOf(country.id);
+const mine = stories.filter((s) => cities.some((c) => c.id === s.data.city.id));
+const { Content } = await render(country);
+const hasBody = !!country.body?.trim();
+---
+<Base title={`${name} | Our nomad map`} description={intro ?? `Our time in ${name}: ${cities.map((c) => c.data.name).join(', ')}.`} image={`/magnets/${country.id}.webp`}>
+  <main class="wrap">
+    <header>
+      <div>
+        <a class="crumb" href={`/#${country.id}`}>Back to {name} on the map</a>
+        <h1>{name}</h1>
+        <p class="years">{yearText(cities.flatMap((c) => c.data.years))}</p>
+        {intro && <p>{intro}</p>}
+      </div>
+      <img src={`/stickers/${country.id}.webp`} alt={`Sticker of ${icon}`} />
+    </header>
+    {hasBody && <section class="prose"><Content /></section>}
+    <section><h2>{cities.length > 1 ? 'Cities we stayed in' : 'Where we stayed'}</h2><div class="row">{cities.map((c) => <Stamp city={c} />)}</div></section>
+    {photos.length > 0 && <section><h2>Photos</h2><Photos photos={photos} place={name} /></section>}
+    <section><h2>Stories</h2>{mine.length ? <StoryCards stories={mine} /> : <p class="empty">No stories from {name} yet.</p>}</section>
+  </main>
+</Base>
+<style>
+  header{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:40px;align-items:center;padding-top:14px}
+  h1{font-size:clamp(46px,8vw,92px)}
+  .years{font-size:24px;font-weight:600;color:var(--rust);margin:10px 0 14px}
+  header img{max-height:min(520px,62vh);margin:0 auto;rotate:3deg;filter:drop-shadow(0 2px 1px #4b321866) drop-shadow(0 12px 14px #4b321855)}
+  .prose{max-width:66ch}
+  @media(max-width:700px){header{grid-template-columns:1fr;gap:20px}header img{max-height:340px}}
+</style>

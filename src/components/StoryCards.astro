@@ -1,0 +1,15 @@
+---
+import { cityOf, countryOf, storyUrl, type Story } from '../lib/data';
+const { stories } = Astro.props as { stories: Story[] };
+---
+<div class="cards">
+  {stories.map((s) => {
+    const city = cityOf(s), country = countryOf(city), cover = s.data.cover ?? city.data.cover;
+    return (
+      <a class="card" href={storyUrl(s)}>
+        {cover ? <img src={cover} alt="" loading="lazy" /> : <img class="magnet" src={`/magnets/${country.id}.webp`} alt="" loading="lazy" />}
+        <div><small>{city.data.name}, {country.data.name}, {s.data.year}</small><h3>{s.data.title}</h3>{s.data.summary && <p>{s.data.summary}</p>}</div>
+      </a>
+    );
+  })}
+</div>

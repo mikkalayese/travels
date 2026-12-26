@@ -1,0 +1,35 @@
+---
+import '@fontsource/limelight/400.css';
+import '@fontsource-variable/josefin-sans';
+import '../styles/site.css';
+interface Props { title: string; description: string; image?: string; plain?: boolean }
+const { title, description, image, plain } = Astro.props;
+const abs = (p: string) => (Astro.site ? new URL(p, Astro.site).href : p);
+const path = Astro.url.pathname;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {Astro.site && <link rel="canonical" href={abs(path)} />}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    {image && <meta property="og:image" content={abs(image)} />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    {!plain && (
+      <nav class="top" aria-label="Main">
+        <a href="/">Our nomad map</a>
+        <a href="/">Map</a>
+        <a href="/stories/" aria-current={path.startsWith('/stories') ? 'page' : undefined}>Stories</a>
+      </nav>
+    )}
+    <slot />
+    {!plain && <footer><span>Our nomad map</span><a href="/">Back to the map</a><a href="/stories/">All stories</a></footer>}
+  </body>
+</html>

@@ -1,0 +1,3 @@
+const {chromium}=require('playwright'),fs=require('fs');(async()=>{const b=await chromium.launch();const go=async(f,w,h,s,o)=>{const p=await b.newPage({viewport:{width:w,height:h},deviceScaleFactor:s});
+await p.setContent(`<style>@font-face{font-family:Limelight;src:url(data:font/woff2;base64,${fs.readFileSync('lime.woff2').toString('base64')})}body{margin:0}svg{display:block;width:${w}px;height:${h}px}</style>`+fs.readFileSync(f));await p.waitForTimeout(300);await p.screenshot({path:o});await p.close()};
+await Promise.all([go('granada.svg',300,400,2,'granada.png'),go('madrid.svg',300,400,2,'madrid.png'),go('map.svg',1600,860,1.75,'map.png')]);await b.close()})()

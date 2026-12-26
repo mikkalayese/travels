@@ -1,0 +1,40 @@
+---
+import { render } from 'astro:content';
+import 'lite-youtube-embed/src/lite-yt-embed.css';
+import Base from '../../layouts/Base.astro';
+import Photos from '../../components/Photos.astro';
+import { cityOf, cityUrl, countryOf, stories, storyUrl, youtubeId } from '../../lib/data';
+export const getStaticPaths = () => stories.map((story, i) => ({ params: { id: story.id }, props: { story, next: stories[i + 1] } }));
+const { story, next } = Astro.props;
+const { title, summary, cover, photos, youtube, year } = story.data;
+const city = cityOf(story), country = countryOf(city), video = youtubeId(youtube);
+const { Content } = await render(story);
+---
+<Base title={`${title} | Our nomad map`} description={summary ?? `A story from ${city.data.name}, ${country.data.name}.`} image={cover ?? city.data.cover}>
+  <main class="wrap">
+    <article>
+      <a class="crumb" href={cityUrl(city)}>{city.data.name}, {country.data.name}</a>
+      <h1>{title}</h1>
+      <p class="years">{year}</p>
+      {cover && <img class="cover" src={cover} alt="" />}
+      <div class="prose"><Content /></div>
+      {video && <lite-youtube videoid={video} playlabel={`Play the video for ${title}`}></lite-youtube>}
+    </article>
+    {photos.length > 0 && <section><h2>Photos</h2><Photos photos={photos} place={city.data.name} /></section>}
+    <p class="more"><a href={cityUrl(city)}>More from {city.data.name}</a>{next && <a href={storyUrl(next)}>Next story: {next.data.title}</a>}</p>
+  </main>
+</Base>
+<script>
+  if (document.querySelector('lite-youtube')) import('lite-youtube-embed');
+</script>
+<style>
+  article{max-width:760px;margin:0 auto;padding-top:14px}
+  h1{font-size:clamp(36px,6vw,62px)}
+  .years{font-size:22px;font-weight:600;color:var(--rust);margin:10px 0 22px}
+  .cover{width:100%;max-height:78vh;object-fit:cover;margin-bottom:30px;box-shadow:0 3px 10px var(--shadow)}
+  .prose{font-size:19px}
+  .prose :global(h2){margin:1.6em 0 .5em}.prose :global(img){margin:28px 0;box-shadow:0 2px 8px var(--shadow)}
+  .prose :global(blockquote){margin:28px 0;font:400 26px/1.3 var(--title)}
+  lite-youtube{max-width:none;margin:30px 0}
+  .more{display:flex;flex-wrap:wrap;gap:10px 30px;max-width:760px;margin:56px auto 0;font-weight:600}
+</style>

@@ -1,0 +1,8 @@
+---
+import Base from '../../layouts/Base.astro';
+import StoryCards from '../../components/StoryCards.astro';
+import { stories } from '../../lib/data';
+---
+<Base title="Stories | Our nomad map" description="Every story from our travels, newest first.">
+  <main class="wrap"><h1 style="margin:14px 0 30px">Stories</h1>{stories.length ? <StoryCards stories={stories} /> : <p class="empty">The first story is on its way.</p>}</main>
+</Base>

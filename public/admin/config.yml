@@ -1,0 +1,104 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
+backend:
+  name: github
+  repo: mikkalayese/travels
+  branch: main
+  auth_methods: [token] # sign in with a GitHub access token; no extra login service needed
+
+# Used until R2 is switched on below.
+media_folder: public/photos
+public_folder: /photos
+
+# Every photo is shrunk, converted to WebP and stripped of hidden data
+# (such as the GPS position) in the browser, before it is uploaded.
+media_libraries:
+  all:
+    transformations:
+      raster_image: { format: webp, quality: 82, width: 2000, height: 2000 }
+  # Photos go to Cloudflare R2 once access_key_id is filled in.
+  # The secret key is never stored here: the editor asks for it once per browser.
+  # cloudflare_r2:
+  #   access_key_id: 
+  #   account_id: 92bcde844034dc67092de9c2193558c3
+  #   bucket: travels-photos
+  #   public_url: https://pub-a25073c037824ebebac4371bdb4e7fb3.r2.dev
+
+slug: { encoding: ascii, clean_accents: true }
+
+collections:
+  - name: stories
+    label: Stories
+    label_singular: Story
+    folder: src/content/stories
+    create: true
+    slug: '{{title}}'
+    summary: '{{title}} ({{year}})'
+    sortable_fields: [year, title]
+    preview_path: 'stories/{{slug}}/'
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: city, label: City, widget: relation, collection: cities, value_field: '{{slug}}', display_fields: [name], search_fields: [name] }
+      - { name: year, label: Year, widget: number, value_type: int, min: 2010, max: 2100 }
+      - { name: cover, label: Cover photo, widget: image, required: false }
+      - { name: summary, label: Short summary, widget: text, required: false, hint: One or two sentences for the story card and Google. }
+      - { name: body, label: Story, widget: markdown }
+      - { name: youtube, label: YouTube link, widget: string, required: false }
+      - name: photos
+        label: Photo gallery
+        widget: list
+        required: false
+        summary: '{{caption}}'
+        fields:
+          - { name: image, label: Photo, widget: image }
+          - { name: caption, label: Caption, widget: string, required: false }
+      - { name: draft, label: Draft, widget: boolean, default: true, hint: Turn this off to show the story on the site. }
+
+  - name: cities
+    label: Cities
+    label_singular: City
+    folder: src/content/cities
+    create: true
+    slug: '{{name}}'
+    summary: '{{name}}'
+    fields:
+      - { name: name, label: City name, widget: string }
+      - { name: country, label: Country, widget: relation, collection: countries, value_field: '{{slug}}', display_fields: [name], search_fields: [name] }
+      - { name: years, label: Years you were there, widget: list, field: { name: year, label: Year, widget: number, value_type: int } }
+      - { name: show, label: Show on the site, widget: boolean, default: true, hint: Turn this off while you are still there. }
+      - { name: cover, label: Stamp photo, widget: image, required: false, hint: An upright photo works best. The city name goes across the top. }
+      - { name: shade, label: Color behind the name, widget: color, required: false }
+      - { name: intro, label: Introduction, widget: text, required: false }
+      - name: photos
+        label: Photo gallery
+        widget: list
+        required: false
+        summary: '{{caption}}'
+        fields:
+          - { name: image, label: Photo, widget: image }
+          - { name: caption, label: Caption, widget: string, required: false }
+      - { name: body, label: More about this city, widget: markdown, required: false }
+
+  - name: countries
+    label: Countries
+    label_singular: Country
+    folder: src/content/countries
+    create: false # a new country also needs a magnet and a sticker
+    delete: false
+    summary: '{{name}}'
+    fields:
+      - { name: name, label: Country name, widget: string }
+      - { name: intro, label: Introduction, widget: text, required: false }
+      - { name: show, label: Show on the map, widget: boolean, default: true }
+      - name: photos
+        label: Photo gallery
+        widget: list
+        required: false
+        summary: '{{caption}}'
+        fields:
+          - { name: image, label: Photo, widget: image }
+          - { name: caption, label: Caption, widget: string, required: false }
+      - { name: icon, label: What the magnet shows, widget: string }
+      - { name: x, label: Magnet position across (percent), widget: number, value_type: float, min: 0, max: 100 }
+      - { name: y, label: Magnet position down (percent), widget: number, value_type: float, min: 0, max: 100 }
+      - { name: color, label: Stamp background color, widget: color }
+      - { name: body, label: More about this country, widget: markdown, required: false }

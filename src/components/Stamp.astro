@@ -1,0 +1,30 @@
+---
+import { cityUrl, countryOf, markLines, yearText, type City } from '../lib/data';
+interface Props { city: City; pick?: boolean; link?: boolean }
+const { city, pick, link = true } = Astro.props;
+const { name, years, cover, shade } = city.data;
+const country = countryOf(city);
+const lines = markLines(years);
+// Long names get smaller letters so they stay on one line.
+const size = Math.min(16, 104 / (name.length * 0.78)).toFixed(1);
+const Tag = link ? 'a' : 'div';
+const arc = `arc-${city.id}-${pick ? 'o' : 'p'}`;
+---
+<Tag class:list={['stamp', { pick }]} href={link ? cityUrl(city) : undefined}>
+  <span class="paper">
+    <span>
+      <span class:list={['art', { poster: !cover }]} style={`--shade:${shade ?? country.data.color};--fs:${size}cqw`}>
+        {cover ? <img src={cover} alt="" loading="lazy" /> : <img src={`/magnets/${country.id}.webp`} alt="" loading="lazy" />}
+        <b aria-hidden="true">{name}</b>
+      </span>
+    </span>
+    <svg viewBox="0 0 150 110" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+      <circle cx="55" cy="55" r="44" /><circle cx="55" cy="55" r="30" />
+      <path id={arc} d="M18.5 55a36.5 36.5 0 0 1 73 0" stroke="none" />
+      <text font-size={Math.min(11, 105 / name.length)} letter-spacing="1.5" font-weight="600" fill="currentColor" stroke="none" text-anchor="middle"><textPath href={`#${arc}`} startOffset="50%">{name}</textPath></text>
+      {lines.map((y, i) => <text x="55" y={60 + (i - (lines.length - 1) / 2) * 18} text-anchor="middle" font-weight="600" font-size="17" fill="currentColor" stroke="none">{y}</text>)}
+      <path d="M100 34q8-7 16 0t16 0 16 0M102 48q8-7 16 0t16 0 16 0M102 62q8-7 16 0t16 0 16 0M100 76q8-7 16 0t16 0 16 0" />
+    </svg>
+  </span>
+  <span class="label">{name}, {yearText(years)}</span>
+</Tag>

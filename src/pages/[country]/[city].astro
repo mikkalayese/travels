@@ -1,0 +1,41 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Stamp from '../../components/Stamp.astro';
+import Photos from '../../components/Photos.astro';
+import StoryCards from '../../components/StoryCards.astro';
+import { cities, citiesOf, countryOf, countryUrl, storiesOf, yearText } from '../../lib/data';
+export const getStaticPaths = () => cities.map((city) => ({ params: { country: city.data.country.id, city: city.id }, props: { city } }));
+const { city } = Astro.props;
+const { name, years, intro, photos, cover } = city.data;
+const country = countryOf(city);
+const stories = storiesOf(city.id);
+const others = citiesOf(country.id).filter((c) => c.id !== city.id);
+const { Content } = await render(city);
+const hasBody = !!city.body?.trim();
+---
+<Base title={`${name}, ${country.data.name} | Our nomad map`} description={intro ?? `Photos and stories from our time in ${name}, ${country.data.name}.`} image={cover ?? `/magnets/${country.id}.webp`}>
+  <main class="wrap">
+    <header>
+      <div class="big"><Stamp city={city} link={false} /></div>
+      <div>
+        <a class="crumb" href={countryUrl(country)}>{country.data.name}</a>
+        <h1>{name}</h1>
+        <p class="years">{yearText(years)}</p>
+        {intro ? <p>{intro}</p> : <p>We're still writing about {name}.</p>}
+      </div>
+    </header>
+    {hasBody && <section class="prose"><Content /></section>}
+    <section><h2>Stories</h2>{stories.length ? <StoryCards stories={stories} /> : <p class="empty">The first story from {name} is on its way.</p>}</section>
+    {photos.length > 0 && <section><h2>Photos</h2><Photos photos={photos} place={name} /></section>}
+    {others.length > 0 && <section><h2>More from {country.data.name}</h2><div class="row">{others.map((c) => <Stamp city={c} />)}</div></section>}
+  </main>
+</Base>
+<style>
+  header{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:clamp(28px,6vw,80px);align-items:center;padding-top:14px}
+  .big{rotate:-3deg}.big :global(.label){display:none}
+  h1{font-size:clamp(44px,7.4vw,86px);overflow-wrap:break-word}
+  .years{font-size:24px;font-weight:600;color:var(--rust);margin:10px 0 14px}
+  .prose{max-width:66ch}
+  @media(max-width:700px){header{grid-template-columns:1fr;gap:26px}.big{max-width:270px;margin:0 auto;width:100%}}
+</style>
