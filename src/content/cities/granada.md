@@ -10,3 +10,5 @@ shade: ''
 intro: ''
 photos: []
 ---
+
+In 2025 we made the move to Granada.
